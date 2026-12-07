@@ -14,5 +14,10 @@ Compared against ToothFairy, AirBuddy, AllMyBatteries and Bluetooth Battery Moni
 
 Skipped: battery level (macOS keeps a BLE mouse's battery private), widgets, history charts, iCloud sync.
 
+## Open (2026-12-06, mouse dropped with Tether not running)
+- [ ] Confirm Open at Login is on (SMAppService status was not checked; it looked off), and turn it on by default if it is off
+- [ ] Find out why Tether could not bring the mouse back on its saved address after a drop with Tether not running
+- [ ] Decide what Tether does when the mouse comes back on a new address: match the new Nearby row, or re-pair it, without a stall
+
 ## Then
 Run the `apple` skill's checks over every state (connecting, connected, not responding, Bluetooth off) in light and dark.
