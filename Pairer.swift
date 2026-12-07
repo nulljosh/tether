@@ -21,17 +21,32 @@ enum Pairer {
         DispatchQueue.global().asyncAfter(deadline: .now() + 4) { // Nearby Devices takes a few seconds to fill
             guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.systempreferences").first else { return }
             app.activate(options: [])
-            let rows = nearby(AXUIElementCreateApplication(app.processIdentifier), names: names, depth: 0)
+            let ax = AXUIElementCreateApplication(app.processIdentifier)
+            guard let window = (attr(ax, kAXWindowsAttribute) as? [AXUIElement])?.first else { return }
+            fill(window) // Nearby Devices sits below the fold at the default height, where a click lands on whatever is under Settings
+            let rows = nearby(ax, names: names, depth: 0)
             guard !rows.isEmpty else { return }
             let (text, card) = rows[nth % rows.count]
             let y = text.midY
             // ponytail: Connect sits 42 pt in from the card's right edge in macOS 15-27 Settings; re-measure if Apple moves it.
+            // ponytail: no scrolling, so about nine saved devices fit on a 1080p screen. Past that it skips the click; forget stale rows.
+            guard let visible = frame(window), visible.contains(CGPoint(x: card.maxX - 42, y: y)) else { return }
             for i in 0..<6 { post(.mouseMoved, CGPoint(x: text.minX + 60 + CGFloat(i) * 8, y: y)); usleep(100_000) }
             usleep(600_000)
             let button = CGPoint(x: card.maxX - 42, y: y)
             post(.mouseMoved, button); usleep(500_000)
             post(.leftMouseDown, button); usleep(80_000); post(.leftMouseUp, button)
         }
+    }
+
+    /// Stretches a window to the full height between the menu bar and the Dock.
+    private static func fill(_ window: AXUIElement) {
+        guard let f = frame(window), let (full, usable) = DispatchQueue.main.sync(execute: { NSScreen.screens.first.map { ($0.frame, $0.visibleFrame) } }) else { return }
+        var origin = CGPoint(x: min(max(f.minX, usable.minX), usable.maxX - f.width), y: full.maxY - usable.maxY)
+        var size = CGSize(width: f.width, height: usable.height)
+        if let v = AXValueCreate(.cgPoint, &origin) { AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, v) }
+        if let v = AXValueCreate(.cgSize, &size) { AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, v) }
+        usleep(800_000)
     }
 
     private static func post(_ t: CGEventType, _ p: CGPoint) {

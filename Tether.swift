@@ -32,7 +32,7 @@ final class Mouse: NSObject {
     func start() { tick() }
 
     /// Reconnect right now: the hotkey, the menu, a relaunch.
-    func now() { missingSince = nil; polls = 0; attempting = false; tick() }
+    func now() { missingSince = nil; polls = 0; attempting = false; pairTries = 0; tick() }
 
     private func set(_ s: State) { state = s; onChange?() }
 
@@ -59,10 +59,10 @@ final class Mouse: NSObject {
         if polls > 0 { polls -= 1; return after(0.5) }
         if attempting {
             attempting = false
-            if missingSince == nil { missingSince = Date() }
             set(.missing)
             // A dead address usually means the mouse lost its bond and is advertising under a new one: pair it from Settings.
-            if Date().timeIntervalSince(missingSince!) > 15, Date().timeIntervalSince(lastPair) > 40 {
+            // Five tries per drop: a mouse switched off on purpose must not bring Settings to the front all night. The hotkey starts over.
+            if pairTries < 5, Date().timeIntervalSince(missingSince!) > 15, Date().timeIntervalSince(lastPair) > 40 {
                 lastPair = Date(); pairTries += 1
                 Pairer.pair(names: known.union(mice().compactMap { $0.name }), nth: pairTries)
             }
@@ -90,6 +90,7 @@ final class Mouse: NSObject {
                 Mouse.lock.lock(); Mouse.inFlight.remove(address); Mouse.lock.unlock()
             }
         }
+        if missingSince == nil { missingSince = Date() } // from the first try, not the first failure: a try can run 30 s
         polls = 20
         attempting = true
         if state != .missing { set(.connecting) } else { onChange?() }
