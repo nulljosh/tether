@@ -18,4 +18,4 @@ Skipped: battery level (macOS keeps a BLE mouse's battery private), widgets, his
 Run the `apple` skill's checks over every state (connecting, connected, not responding, Bluetooth off) in light and dark.
 
 ## Ingested 2026-12-14
-- [ ] (Note "Tether") "Keeps opening on login. Fix it. Same with steam lmfao." Open at login was turned on 2026-12-06 so the mouse reconnects after a reboot. Q: should Tether not start at login at all, or start with no window? Steam is its own login item on the Mac, not a Tether bug.
+- [x] (Note "Tether") "Keeps opening on login. Fix it. Same with steam lmfao." Open at login was turned on 2026-12-06 so the mouse reconnects after a reboot. Q: should Tether not start at login at all, or start with no window? Steam is its own login item on the Mac, not a Tether bug. Done 2026-12-14: Tether and Steam both removed from the login items. Menu bar, Open at Login turns Tether back on.
