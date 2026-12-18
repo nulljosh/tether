@@ -8,6 +8,9 @@ import IOBluetooth
 import IOKit
 import ServiceManagement
 
+// ponytail: private IOBluetooth call (the one blueutil uses); no public API turns the radio on.
+@_silgen_name("IOBluetoothPreferenceSetControllerPowerState") func setBluetoothPower(_ state: Int32)
+
 let brand = NSColor(srgbRed: 0x0b / 255, green: 0x66 / 255, blue: 0xe4 / 255, alpha: 1)
 
 // MARK: - The mouse
@@ -79,7 +82,10 @@ final class Mouse: NSObject {
 
     private func attempt() {
         if #available(macOS 10.15, *), [.denied, .restricted].contains(CBManager.authorization) { set(.noAccess); return after(5) }
-        guard IOBluetoothHostController.default()?.powerState == kBluetoothHCIPowerStateON else { set(.bluetoothOff); return after(5) }
+        guard IOBluetoothHostController.default()?.powerState == kBluetoothHCIPowerStateON else {
+            setBluetoothPower(1) // Bluetooth off means no mouse to turn it back on with, so Tether does it.
+            set(.bluetoothOff); return after(3)
+        }
         let all = mice()
         guard let first = all.first else { set(.noMouse); return after(5) }
         name = first.name ?? name
