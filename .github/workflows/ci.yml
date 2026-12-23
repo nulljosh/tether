@@ -34,7 +34,8 @@ jobs:
           import os, re, sys
           refs = re.findall(r'(?:href|src)="(?!https?:|mailto:|#)([^"?#]+)', open("web/index.html").read())
           refs += re.findall(r'url\("([^"]+)"\)', open("web/fonts/fonts.css").read())
-          missing = [r for r in refs if not os.path.exists("web/" + r.lstrip("/"))]
+          # the host serves page.html at /page, so both count
+          missing = [r for r in refs if not any(os.path.exists("web/" + r.lstrip("/") + e) for e in ("", ".html"))]
           print(f"{len(refs)} links, missing: {missing}")
           sys.exit(1 if missing else 0)
           PY
