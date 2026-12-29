@@ -22,61 +22,11 @@
     {
       "layers": [
         {
-          "glass": true,
-          "image-name": "cord.png",
-          "name": "Cord",
-          "fill-specializations": [
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "extended-srgb:0.800,0.900,1.000,1.0"
-              }
-            }
-          ]
-        }
-      ],
-      "lighting": "individual",
-      "name": "Cord",
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.4
-      },
-      "specular": true,
-      "translucency": {
-        "enabled": true,
-        "value": 0.15
-      }
-    },
-    {
-      "layers": [
-        {
-          "glass": true,
-          "image-name": "body.png",
-          "name": "Mouse"
-        }
-      ],
-      "lighting": "individual",
-      "name": "Mouse",
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.5
-      },
-      "specular": true,
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      }
-    },
-    {
-      "layers": [
-        {
           "glass": false,
-          "image-name": "sweep.png",
-          "name": "Sweep"
+          "image-name": "icon.png",
+          "name": "icon"
         }
       ],
-      "lighting": "individual",
-      "name": "Sweep",
       "shadow": {
         "kind": "none",
         "opacity": 0
